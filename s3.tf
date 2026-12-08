@@ -29,13 +29,15 @@ resource "aws_s3_bucket_public_access_block" "langfuse" {
   restrict_public_buckets = true
 }
 
-# Add lifecycle rules for cost optimization
+# https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-expire-general-considerations.html
+# Versioning is enabled, so a current-version expiration only adds a delete
+# marker. noncurrent_version_expiration removes the bytes. Days and
+# expired_object_delete_marker cannot be set on the same rule.
+# Expiration is 365 days, after the day-180 Glacier Instant Retrieval
+# transition. That class has a 90-day minimum storage duration.
 resource "aws_s3_bucket_lifecycle_configuration" "langfuse" {
   bucket = aws_s3_bucket.langfuse.id
 
-  # https://aws.amazon.com/s3/storage-classes/
-  # Transition to "STANDARD Infrequent Access" after 90 days, and
-  # to "GLACIER Instant Retrieval" after 180 days
   rule {
     id     = "langfuse_lifecycle"
     status = "Enabled"
@@ -52,6 +54,27 @@ resource "aws_s3_bucket_lifecycle_configuration" "langfuse" {
     transition {
       days          = 180
       storage_class = "GLACIER_IR"
+    }
+
+    expiration {
+      days = 365
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = 1
+    }
+  }
+
+  rule {
+    id     = "langfuse_expired_delete_markers"
+    status = "Enabled"
+
+    filter {
+      prefix = ""
+    }
+
+    expiration {
+      expired_object_delete_marker = true
     }
   }
 }
