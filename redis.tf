@@ -78,7 +78,9 @@ resource "aws_elasticache_replication_group" "redis" {
     log_type         = "slow-log"
   }
 
+  # Queue and cache. Traces live on the file system and in the bucket.
   tags = merge(local.cost_tags, {
-    Name = local.tag_name
+    Name                  = local.tag_name
+    VantaContainsUserData = false
   })
 }
