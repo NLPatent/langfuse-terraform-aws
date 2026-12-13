@@ -4,8 +4,10 @@ resource "aws_efs_file_system" "langfuse" {
   encrypted       = true
   throughput_mode = "elastic"
 
+  # ClickHouse stores the traces on this volume.
   tags = merge(local.cost_tags, {
-    Name = local.tag_name
+    Name                  = local.tag_name
+    VantaContainsUserData = true
   })
 }
 

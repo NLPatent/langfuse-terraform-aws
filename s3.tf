@@ -6,10 +6,11 @@ locals {
 resource "aws_s3_bucket" "langfuse" {
   bucket = "${local.bucket_prefix}-${var.name}"
 
-  # Add tags for better resource management
+  # Event uploads and media from traces.
   tags = merge(local.cost_tags, {
-    Name   = "${local.bucket_prefix}-${var.name}"
-    Domain = var.domain
+    Name                  = "${local.bucket_prefix}-${var.name}"
+    Domain                = var.domain
+    VantaContainsUserData = true
   })
 }
 

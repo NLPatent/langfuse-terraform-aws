@@ -65,8 +65,10 @@ resource "aws_rds_cluster" "postgres" {
 
   copy_tags_to_snapshot = true
 
+  # Accounts include email addresses.
   tags = merge(local.cost_tags, {
-    Name = local.tag_name
+    Name                  = local.tag_name
+    VantaContainsUserData = true
   })
 }
 
@@ -90,6 +92,7 @@ resource "aws_rds_cluster_instance" "postgres" {
   performance_insights_retention_period = 7
 
   tags = merge(local.cost_tags, {
-    Name = "${local.tag_name} ${count.index + 1}"
+    Name                  = "${local.tag_name} ${count.index + 1}"
+    VantaContainsUserData = true
   })
 }
